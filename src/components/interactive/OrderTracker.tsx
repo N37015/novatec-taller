@@ -5,30 +5,40 @@ import {
   Search,
   CheckCircle2,
   Clock,
-  MessageCircle,
   AlertCircle,
   Loader2,
   User,
   Smartphone,
 } from 'lucide-react';
-import { getOrderByFolio, type PublicOrderResult } from '@/actions/orders';
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
+import { getOrderByFolio } from '@/actions/orders';
 import { buildWhatsAppUrl, formatMXN } from '@/lib/utils';
-import { WhatsAppButton } from '@/components/ui/WhatsAppButton';
+
+type PublicOrder = NonNullable<Awaited<ReturnType<typeof getOrderByFolio>>['order']>;
 
 export function OrderTracker() {
   const [folioInput, setFolioInput] = useState('');
-  const [result, setResult] = useState<PublicOrderResult | null>(null);
+  const [order, setOrder] = useState<PublicOrder | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleSearch(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const cleaned = folioInput.trim().toUpperCase();
+    if (!cleaned) return;
+
+    setErrorMsg(null);
+    setOrder(null);
+
     startTransition(async () => {
-      const response = await getOrderByFolio(folioInput);
-      setResult(response);
+      const res = await getOrderByFolio(cleaned);
+      if (res.success && res.order) {
+        setOrder(res.order);
+      } else {
+        setErrorMsg(res.error ?? 'No encontramos ningún equipo activo con ese folio.');
+      }
     });
   }
-
-  const order = result?.order;
 
   const confirmPickupUrl = order
     ? buildWhatsAppUrl(
@@ -37,140 +47,129 @@ export function OrderTracker() {
           `• *Equipo:* ${order.device_model}\n` +
           `• *Total a pagar:* ${formatMXN(order.total_amount)}`
       )
-    : '#';
+    : '';
 
   const inquiryUrl = order
     ? buildWhatsAppUrl(
-        `Hola Nova Tec, soy *${order.customer_name}* y tengo una consulta sobre mi folio *${order.folio}* (${order.device_model}).`
+        `Hola Nova Tec, soy *${order.customer_name}* y consulto sobre mi equipo con folio *${order.folio}* (${order.device_model}).`
       )
-    : '#';
+    : '';
 
   return (
-    <div className="nt-card p-6 shadow-xl sm:p-8">
-      <div className="mb-5">
-        <span className="nt-badge uppercase tracking-wider">Seguimiento en tiempo real</span>
-        <h3 className="mt-2 text-2xl font-bold nt-title">Consulta el estado de tu equipo</h3>
-        <p className="mt-1 text-sm nt-muted">
-          Ingresa el folio de tu nota de recepción (ejemplo:{' '}
-          <span className="font-mono nt-title">NT-101</span>).
-        </p>
+    <div className="nt-card p-4 shadow-lg sm:p-6">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h2 className="text-base font-extrabold nt-title sm:text-xl">
+            Rastrea tu equipo
+          </h2>
+          <p className="text-[11px] nt-muted sm:text-xs">
+            Ingresa tu folio (ej. <span className="font-mono font-semibold">NT-103</span>) para ver su estado.
+          </p>
+        </div>
       </div>
 
-      <form onSubmit={handleSearch} className="flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 nt-muted" />
-          <input
-            type="text"
-            value={folioInput}
-            onChange={(e) => setFolioInput(e.target.value.toUpperCase())}
-            placeholder="Ej. NT-101"
-            aria-label="Número de folio"
-            className="nt-input py-3 pl-11 pr-4 font-mono text-base uppercase placeholder:font-sans placeholder:normal-case"
-          />
-        </div>
-
+      <form onSubmit={handleSearch} className="mt-3 flex gap-2">
+        <input
+          type="text"
+          value={folioInput}
+          onChange={(e) => setFolioInput(e.target.value)}
+          placeholder="Ej. NT-103"
+          aria-label="Folio de reparación"
+          className="nt-input px-3 py-2 font-mono text-sm uppercase sm:px-3.5 sm:py-2.5"
+        />
         <button
           type="submit"
-          disabled={isPending || !folioInput.trim()}
-          className="nt-btn-primary px-6 py-3"
+          disabled={isPending}
+          className="nt-btn-primary shrink-0 px-3.5 py-2 text-xs sm:px-4 sm:py-2.5 sm:text-sm"
         >
           {isPending ? (
-            <>
-              <Loader2 className="h-5 w-5 animate-spin" />
-              Buscando...
-            </>
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            'Revisar folio'
+            <>
+              <Search className="h-4 w-4" />
+              <span>Buscar</span>
+            </>
           )}
         </button>
       </form>
 
-      {result && !result.success && (
-        <div className="nt-alert-error mt-5 flex items-start gap-3 p-4 text-sm">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" style={{ color: 'var(--nt-danger)' }} />
-          <p>{result.error}</p>
+      {errorMsg && (
+        <div className="nt-alert-error mt-3 flex items-center gap-2 px-3 py-2 text-xs">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{errorMsg}</span>
         </div>
       )}
 
       {order && (
-        <div className="nt-subcard mt-6 p-5">
-          <div
-            className="flex flex-wrap items-center justify-between gap-3 border-b pb-4"
-            style={{ borderColor: 'var(--nt-border)' }}
-          >
-            <div>
-              <span className="text-xs uppercase tracking-wider nt-muted">Folio</span>
-              <p className="font-mono text-xl font-bold nt-title">{order.folio}</p>
-            </div>
+        <div className="nt-subcard mt-3.5 space-y-2.5 p-3.5 sm:mt-4 sm:space-y-3 sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-base font-extrabold nt-accent sm:text-lg">
+              {order.folio}
+            </span>
 
             {order.status === 'listo' ? (
-              <span className="nt-status-ready">
-                <CheckCircle2 className="h-4 w-4" />
+              <span className="nt-status-ready text-[11px] sm:text-xs">
+                <CheckCircle2 className="h-3.5 w-3.5" />
                 Listo para entrega
               </span>
             ) : (
-              <span className="nt-status-received">
-                <Clock className="h-4 w-4" />
-                Recibido en taller
-              </span>
+            <span className="nt-status-received text-[11px] sm:text-xs">
+              <Clock className="h-3.5 w-3.5" />
+              En revisión / taller
+            </span>
+    
             )}
           </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div className="flex items-start gap-3">
-              <User className="mt-0.5 h-5 w-5 shrink-0 nt-accent" />
-              <div>
-                <p className="text-xs nt-muted">Cliente</p>
-                <p className="font-medium nt-title">{order.customer_name}</p>
-              </div>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="flex items-center gap-1.5 truncate nt-title">
+              <User className="h-3.5 w-3.5 shrink-0 nt-muted" />
+              <span className="truncate font-medium">{order.customer_name}</span>
             </div>
-
-            <div className="flex items-start gap-3">
-              <Smartphone className="mt-0.5 h-5 w-5 shrink-0 nt-accent" />
-              <div>
-                <p className="text-xs nt-muted">Equipo</p>
-                <p className="font-medium nt-title">{order.device_model}</p>
-              </div>
+            <div className="flex items-center gap-1.5 truncate nt-title">
+              <Smartphone className="h-3.5 w-3.5 shrink-0 nt-muted" />
+              <span className="truncate">{order.device_model}</span>
             </div>
           </div>
 
-          <div className="nt-card mt-4 p-3.5">
-            <p className="text-xs font-medium uppercase tracking-wider nt-muted">
-              Observación del taller
+          <div className="nt-card px-3 py-2 text-xs">
+            <p className="nt-title">{order.technical_note}</p>
+            <p className="mt-1 font-bold nt-accent">
+              Total:{' '}
+              {order.total_amount > 0
+                ? formatMXN(order.total_amount)
+                : 'Por confirmar en revisión'}
             </p>
-            <p className="mt-1 text-sm nt-title">{order.technical_note}</p>
           </div>
 
-          <div
-            className="mt-5 flex flex-col justify-between gap-4 border-t pt-4 sm:flex-row sm:items-center"
-            style={{ borderColor: 'var(--nt-border)' }}
-          >
-            <div>
-              <p className="text-xs nt-muted">Total a pagar</p>
-              <p className="text-2xl font-extrabold nt-title">
-                {order.total_amount > 0 ? formatMXN(order.total_amount) : 'Por confirmar'}
-              </p>
-            </div>
-
-            {order.status === 'listo' ? (
+          {order.status === 'listo' ? (
+            <div className="flex flex-wrap gap-2">
               <a
                 href={confirmPickupUrl}
-             
-                className="nt-btn-whatsapp px-5 py-3 text-sm"
+                className="nt-btn-whatsapp flex-1 px-3 py-2 text-xs sm:px-4 sm:py-2.5 sm:text-sm"
               >
-                <MessageCircle className="h-5 w-5" />
-                Confirmar recolección
+                <WhatsAppIcon className="h-4 w-4" />
+                <span>Confirmar recolección</span>
               </a>
-            ) : (
-              <WhatsAppButton
-              message={`Hola Nova Tec, soy *${order.customer_name}*. Confirmo que pasaré a recoger mi equipo:\n• *Folio:* ${order.folio}\n• *Equipo:* ${order.device_model}\n• *Total a pagar:* ${formatMXN(order.total_amount)}`}
-              className="px-5 py-3 text-sm"
-              iconClassName="h-5 w-5"
+              <a
+                href={inquiryUrl}
+                className="nt-btn-secondary px-3 py-2 text-xs sm:py-2.5"
+              >
+                Consultar
+              </a>
+            </div>
+          ) : (
+            <a
+              href={inquiryUrl}
+              className="nt-btn-secondary w-full px-3 py-2 text-xs sm:py-2.5"
             >
-              Confirmar recolección
-            </WhatsAppButton>
-            )}
-          </div>
+              <WhatsAppIcon
+                className="h-4 w-4"
+                style={{ color: 'var(--nt-whatsapp)' }}
+              />
+              <span>Preguntar por este folio en WhatsApp</span>
+            </a>
+          )}
         </div>
       )}
     </div>
