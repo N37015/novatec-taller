@@ -12,11 +12,7 @@ import {
   UserCheck,
   HelpCircle,
 } from 'lucide-react';
-import {
-  updateRepairOrder,
-  deleteRepairOrder,
-  confirmQuoteOrder,
-} from '@/actions/orders';
+import { updateRepairOrder, deleteRepairOrder } from '@/actions/orders';
 import { formatMXN, buildCustomerWhatsAppUrl } from '@/lib/utils';
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import type { OrderStatus, RepairOrder } from '@/types/workshop';
@@ -63,7 +59,7 @@ export function OrdersManager({ initialOrders }: { initialOrders: RepairOrder[] 
         </div>
       )}
 
-      {/* Buscador por folio, cliente, equipo o teléfono */}
+      {/* Buscador por folio, cliente, teléfono o equipo */}
       <div className="nt-card p-4 sm:p-5">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 nt-muted" />
@@ -172,10 +168,18 @@ function OrderEditCard({
 
   function handleConfirmReception() {
     startSaving(async () => {
-      const res = await confirmQuoteOrder(order.id);
+      const finalNote =
+        technicalNote.trim() || 'Equipo recibido en taller para revisión sin costo.';
+
+      const res = await updateRepairOrder(order.id, {
+        status: 'recibido',
+        total_amount: Number(totalAmount) || 0,
+        technical_note: finalNote,
+      });
+
       if (res.success) {
         setStatus('recibido');
-        setTechnicalNote('Equipo recibido en taller para revisión sin costo.');
+        setTechnicalNote(finalNote);
         onFeedback('ok', `Folio ${order.folio} confirmado e ingresado al taller.`);
       } else {
         onFeedback('err', res.error ?? 'Error al confirmar.');
@@ -207,23 +211,68 @@ function OrderEditCard({
     });
   }
 
+  const notifyCustomerUrl = order.customer_phone
+    ? buildCustomerWhatsAppUrl(
+        order.customer_phone,
+        status === 'listo'
+          ? `Hola *${order.customer_name}*, tu equipo (*${order.device_model}*, folio *${order.folio}*) ya está *LISTO PARA ENTREGA* en Nova Tec.\n• *Total a pagar:* ${formatMXN(totalAmount)}\n• *Detalle:* ${technicalNote}`
+          : `Hola *${order.customer_name}*, te compartimos el seguimiento de tu equipo (*${order.device_model}*) con folio *${order.folio}* en Nova Tec.\nConsulta el estado aquí: ${siteUrl}/#rastrear`
+      )
+    : null;
+
   if (status === 'por_confirmar') {
     return (
-      <div className="nt-card flex flex-col justify-between p-5" style={{ borderColor: 'var(--nt-warning)' }}>
+      <div
+        className="nt-card flex flex-col justify-between p-5"
+        style={{ borderColor: 'var(--nt-warning)' }}
+      >
         <div>
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-base font-bold nt-accent">{order.folio}</span>
             <span className="nt-status-received text-xs">
               <HelpCircle className="h-3.5 w-3.5" />
-              Por confirmar
+              Cotización web por confirmar
             </span>
           </div>
           <p className="mt-2 font-bold nt-title">{order.customer_name}</p>
-          <p className="text-xs font-medium nt-muted">{order.device_model}</p>
-          <p className="mt-2 text-sm nt-title">{technicalNote}</p>
+          <p className="text-xs font-medium nt-muted">
+            {order.device_model}
+            {order.customer_phone ? ` · Tel: ${order.customer_phone}` : ''}
+          </p>
+
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs nt-muted">
+                Precio acordado (MXN)
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={totalAmount}
+                onChange={(e) => setTotalAmount(Number(e.target.value))}
+                placeholder="0 si va a revisión"
+                className="nt-input px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs nt-muted">
+                Trabajo o diagnóstico acordado
+              </label>
+              <input
+                type="text"
+                value={technicalNote}
+                onChange={(e) => setTechnicalNote(e.target.value)}
+                className="nt-input px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-end gap-2 border-t pt-3" style={{ borderColor: 'var(--nt-border)' }}>
+        <div
+          className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t pt-3"
+          style={{ borderColor: 'var(--nt-border)' }}
+        >
           <button
             type="button"
             onClick={handleDelete}
@@ -231,7 +280,7 @@ function OrderEditCard({
             className="nt-btn-danger px-3 py-2 text-xs"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            Eliminar
+            Rechazar / Eliminar
           </button>
 
           <button
@@ -241,21 +290,12 @@ function OrderEditCard({
             className="nt-btn-whatsapp px-4 py-2 text-xs"
           >
             <UserCheck className="h-4 w-4" />
-            Confirmar ingreso
+            Aceptar y pasar a taller
           </button>
         </div>
       </div>
     );
   }
-
-  const notifyCustomerUrl = order.customer_phone
-    ? buildCustomerWhatsAppUrl(
-        order.customer_phone,
-        status === 'listo'
-          ? `Hola *${order.customer_name}*, tu equipo (*${order.device_model}*, folio *${order.folio}*) ya está *LISTO PARA ENTREGA* en Nova Tec.\n• *Total a pagar:* ${formatMXN(totalAmount)}\n• *Detalle:* ${technicalNote}`
-          : `Hola *${order.customer_name}*, te compartimos el seguimiento de tu equipo (*${order.device_model}*) con folio *${order.folio}* en Nova Tec.\nConsulta el estado aquí: ${siteUrl}/#rastrear`
-      )
-    : null;
 
   return (
     <div className="nt-card p-5">
