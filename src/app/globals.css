@@ -301,3 +301,22 @@
     line-height: 1.3;
   }
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
+section[id],
+#rastrear,
+#cotizar {
+  scroll-margin-top: 5.5rem;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
