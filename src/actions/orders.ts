@@ -18,26 +18,40 @@ export interface PublicOrderResult {
   };
   error?: string;
 }
-
-// 1. Crear solicitud de cotización desde la web (estado: por_confirmar)
 export async function createQuoteRequest(data: {
   customer_name: string;
+  customer_phone: string;
   device_category: ServiceCategory;
   device_model: string;
   issue: string;
 }): Promise<{ success: boolean; folio?: string; error?: string }> {
   const customerName = data.customer_name.trim();
+  const customerPhone = data.customer_phone.trim();
   const deviceModel = data.device_model.trim();
   const issue = data.issue.trim();
 
-  if (!customerName || !deviceModel || !issue) {
-    return { success: false, error: 'Completa tu nombre, el modelo del equipo y la falla.' };
+  if (!customerName || !customerPhone || !deviceModel || !issue) {
+    return {
+      success: false,
+      error: 'Completa tu nombre, WhatsApp, equipo y la falla para generar tu folio.',
+    };
   }
+
+  const digitsOnly = customerPhone.replace(/\D/g, '');
+  if (digitsOnly.length < 10) {
+    return {
+      success: false,
+      error: 'Ingresa un número de WhatsApp válido a 10 dígitos.',
+    };
+  }
+
+  const technicalNote = `Cotización web: ${issue}`;
 
   try {
     const rows = (await sql`
       INSERT INTO repair_orders (
         customer_name,
+        customer_phone,
         device_category,
         device_model,
         technical_note,
@@ -45,9 +59,10 @@ export async function createQuoteRequest(data: {
         status
       ) VALUES (
         ${customerName},
+        ${customerPhone},
         ${data.device_category},
         ${deviceModel},
-        ${`Cotización web: ${issue}`},
+        ${technicalNote},
         0,
         'por_confirmar'
       )
@@ -55,10 +70,13 @@ export async function createQuoteRequest(data: {
     `) as unknown as Array<{ folio: string }>;
 
     revalidatePath('/admin');
-    return { success: true, folio: rows[0].folio };
+    return { success: true, folio: rows[0]?.folio };
   } catch (error) {
-    console.error('Error al registrar cotización:', error);
-    return { success: false, error: 'No se pudo generar el folio. Intenta nuevamente.' };
+    console.error('Error al crear solicitud de cotización:', error);
+    return {
+      success: false,
+      error: 'No se pudo generar tu folio. Intenta de nuevo.',
+    };
   }
 }
 
@@ -228,25 +246,32 @@ export async function createRepairOrder(
   }
 }
 
-// 6. Actualizar estado, nota y total a pagar desde /admin
 export async function updateRepairOrder(
   id: number,
   data: {
     status: OrderStatus;
     total_amount: number;
     technical_note: string;
+    customer_phone?: string;
   }
 ): Promise<{ success: boolean; error?: string }> {
   const authed = await isAdminAuthenticated();
   if (!authed) return { success: false, error: 'No autorizado.' };
+
+  const amount = Number.isFinite(data.total_amount)
+    ? Math.max(0, Math.round(data.total_amount))
+    : 0;
+  const note = data.technical_note.trim() || 'En revisión.';
+  const phone = (data.customer_phone ?? '').trim();
 
   try {
     await sql`
       UPDATE repair_orders
       SET
         status = ${data.status},
-        total_amount = ${Math.max(0, Math.round(data.total_amount))},
-        technical_note = ${data.technical_note.trim()},
+        total_amount = ${amount},
+        technical_note = ${note},
+        customer_phone = ${phone},
         updated_at = NOW()
       WHERE id = ${id}
     `;
@@ -258,7 +283,6 @@ export async function updateRepairOrder(
     return { success: false, error: 'No se pudo actualizar la orden.' };
   }
 }
-
 // 7. Eliminar orden en /admin
 export async function deleteRepairOrder(id: number): Promise<{ success: boolean; error?: string }> {
   const authed = await isAdminAuthenticated();

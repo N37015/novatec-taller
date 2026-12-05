@@ -157,6 +157,7 @@ function OrderEditCard({
   onFeedback: (type: 'ok' | 'err', text: string) => void;
 }) {
   const [status, setStatus] = useState<OrderStatus>(order.status);
+  const [customerPhone, setCustomerPhone] = useState<string>(order.customer_phone ?? '');
   const [totalAmount, setTotalAmount] = useState<number>(order.total_amount);
   const [technicalNote, setTechnicalNote] = useState<string>(order.technical_note);
   const [siteUrl, setSiteUrl] = useState('');
@@ -175,6 +176,7 @@ function OrderEditCard({
         status: 'recibido',
         total_amount: Number(totalAmount) || 0,
         technical_note: finalNote,
+        customer_phone: customerPhone,
       });
 
       if (res.success) {
@@ -193,6 +195,7 @@ function OrderEditCard({
         status,
         total_amount: Number(totalAmount) || 0,
         technical_note: technicalNote,
+        customer_phone: customerPhone,
       });
 
       if (res.success) {
@@ -211,9 +214,9 @@ function OrderEditCard({
     });
   }
 
-  const notifyCustomerUrl = order.customer_phone
+  const notifyCustomerUrl = customerPhone.trim()
     ? buildCustomerWhatsAppUrl(
-        order.customer_phone,
+        customerPhone,
         status === 'listo'
           ? `Hola *${order.customer_name}*, tu equipo (*${order.device_model}*, folio *${order.folio}*) ya está *LISTO PARA ENTREGA* en Nova Tec.\n• *Total a pagar:* ${formatMXN(totalAmount)}\n• *Detalle:* ${technicalNote}`
           : `Hola *${order.customer_name}*, te compartimos el seguimiento de tu equipo (*${order.device_model}*) con folio *${order.folio}* en Nova Tec.\nConsulta el estado aquí: ${siteUrl}/#rastrear`
@@ -235,12 +238,22 @@ function OrderEditCard({
             </span>
           </div>
           <p className="mt-2 font-bold nt-title">{order.customer_name}</p>
-          <p className="text-xs font-medium nt-muted">
-            {order.device_model}
-            {order.customer_phone ? ` · Tel: ${order.customer_phone}` : ''}
-          </p>
+          <p className="text-xs font-medium nt-muted">{order.device_model}</p>
 
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs nt-muted">
+                WhatsApp del cliente
+              </label>
+              <input
+                type="tel"
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+                placeholder="Ej. 961 123 4567"
+                className="nt-input px-3 py-2 text-sm"
+              />
+            </div>
+
             <div>
               <label className="mb-1 block text-xs nt-muted">
                 Precio acordado (MXN)
@@ -254,18 +267,18 @@ function OrderEditCard({
                 className="nt-input px-3 py-2 text-sm"
               />
             </div>
+          </div>
 
-            <div>
-              <label className="mb-1 block text-xs nt-muted">
-                Trabajo o diagnóstico acordado
-              </label>
-              <input
-                type="text"
-                value={technicalNote}
-                onChange={(e) => setTechnicalNote(e.target.value)}
-                className="nt-input px-3 py-2 text-sm"
-              />
-            </div>
+          <div className="mt-2.5">
+            <label className="mb-1 block text-xs nt-muted">
+              Trabajo o diagnóstico acordado
+            </label>
+            <input
+              type="text"
+              value={technicalNote}
+              onChange={(e) => setTechnicalNote(e.target.value)}
+              className="nt-input px-3 py-2 text-sm"
+            />
           </div>
         </div>
 
@@ -309,16 +322,16 @@ function OrderEditCard({
           <span className="font-semibold nt-title">{order.customer_name}</span>
           <p className="text-xs nt-muted">
             {order.device_model}
-            {order.customer_phone ? ` · Tel: ${order.customer_phone}` : ''}
+            {customerPhone.trim() ? ` · Tel: ${customerPhone.trim()}` : ''}
           </p>
         </div>
 
         <span className="text-sm font-bold nt-title">{formatMXN(totalAmount)}</span>
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <div>
-          <label className="mb-1 block text-xs nt-muted">Estado visible al cliente</label>
+          <label className="mb-1 block text-xs nt-muted">Estado visible</label>
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as OrderStatus)}
@@ -328,6 +341,17 @@ function OrderEditCard({
             <option value="listo">Listo para entrega</option>
             <option value="entregado">Entregado (archivar)</option>
           </select>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs nt-muted">WhatsApp</label>
+          <input
+            type="tel"
+            value={customerPhone}
+            onChange={(e) => setCustomerPhone(e.target.value)}
+            placeholder="961 123 4567"
+            className="nt-input px-3 py-2 text-sm"
+          />
         </div>
 
         <div>
@@ -395,7 +419,7 @@ function OrderEditCard({
             <a
               href={notifyCustomerUrl}
               className="nt-btn-whatsapp p-2"
-              title={`Escribir a ${order.customer_phone}`}
+              title={`Escribir a ${customerPhone}`}
             >
               <WhatsAppIcon className="h-4 w-4" />
             </a>

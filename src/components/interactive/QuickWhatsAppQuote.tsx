@@ -17,6 +17,7 @@ const SERVICE_OPTIONS: Array<{ value: ServiceCategory; label: string }> = [
 
 export function QuickWhatsAppQuote() {
   const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
   const [deviceCategory, setDeviceCategory] = useState<ServiceCategory>('celular');
   const [model, setModel] = useState('');
   const [issue, setIssue] = useState('');
@@ -39,6 +40,7 @@ export function QuickWhatsAppQuote() {
     startTransition(async () => {
       const res = await createQuoteRequest({
         customer_name: customerName,
+        customer_phone: customerPhone,
         device_category: deviceCategory,
         device_model: model,
         issue,
@@ -53,6 +55,7 @@ export function QuickWhatsAppQuote() {
         `Hola *Nova Tec*, solicito una cotización:\n` +
         `• *Folio:* ${res.folio}\n` +
         `• *Cliente:* ${customerName.trim()}\n` +
+        `• *WhatsApp:* ${customerPhone.trim()}\n` +
         `• *Servicio:* ${selectedLabel}\n` +
         `• *Equipo:* ${model.trim()}\n` +
         `• *Falla o trabajo:* ${issue.trim()}`;
@@ -74,6 +77,7 @@ export function QuickWhatsAppQuote() {
   function handleReset() {
     setGeneratedData(null);
     setCustomerName('');
+    setCustomerPhone('');
     setModel('');
     setIssue('');
     setErrorMsg(null);
@@ -96,10 +100,17 @@ export function QuickWhatsAppQuote() {
       {generatedData ? (
         <div className="nt-subcard space-y-3 p-4 sm:space-y-4 sm:p-5">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" style={{ color: 'var(--nt-whatsapp)' }} />
+            <CheckCircle2
+              className="h-5 w-5 shrink-0 sm:h-6 sm:w-6"
+              style={{ color: 'var(--nt-whatsapp)' }}
+            />
             <div>
-              <p className="text-sm font-bold nt-title sm:text-base">¡Folio generado correctamente!</p>
-              <p className="text-xs nt-muted">Guarda este número para dar seguimiento a tu equipo.</p>
+              <p className="text-sm font-bold nt-title sm:text-base">
+                ¡Folio generado correctamente!
+              </p>
+              <p className="text-xs nt-muted">
+                Guarda este número para dar seguimiento a tu equipo.
+              </p>
             </div>
           </div>
 
@@ -150,23 +161,49 @@ export function QuickWhatsAppQuote() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-2.5 sm:space-y-4">
-          <div>
-            <label htmlFor="customer-name" className="mb-1 block text-xs font-medium nt-title sm:mb-1.5 sm:text-sm">
-              Tu nombre
-            </label>
-            <input
-              id="customer-name"
-              type="text"
-              required
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-              placeholder="Ej. Luis Martínez"
-              className="nt-input px-3.5 py-2 text-sm sm:px-4 sm:py-3"
-            />
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <div>
+              <label
+                htmlFor="customer-name"
+                className="mb-1 block text-xs font-medium nt-title sm:mb-1.5 sm:text-sm"
+              >
+                Tu nombre
+              </label>
+              <input
+                id="customer-name"
+                type="text"
+                required
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="Ej. Luis Martínez"
+                className="nt-input px-3 py-2 text-sm sm:px-4 sm:py-3"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="customer-phone"
+                className="mb-1 block text-xs font-medium nt-title sm:mb-1.5 sm:text-sm"
+              >
+                Tu WhatsApp
+              </label>
+              <input
+                id="customer-phone"
+                type="tel"
+                required
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+                placeholder="Ej. 961 123 4567"
+                className="nt-input px-3 py-2 text-sm sm:px-4 sm:py-3"
+              />
+            </div>
           </div>
 
           <div>
-            <label htmlFor="device-type" className="mb-1 block text-xs font-medium nt-title sm:mb-1.5 sm:text-sm">
+            <label
+              htmlFor="device-type"
+              className="mb-1 block text-xs font-medium nt-title sm:mb-1.5 sm:text-sm"
+            >
               Tipo de equipo o servicio
             </label>
             <select
@@ -184,7 +221,10 @@ export function QuickWhatsAppQuote() {
           </div>
 
           <div>
-            <label htmlFor="device-model" className="mb-1 block text-xs font-medium nt-title sm:mb-1.5 sm:text-sm">
+            <label
+              htmlFor="device-model"
+              className="mb-1 block text-xs font-medium nt-title sm:mb-1.5 sm:text-sm"
+            >
               Marca y modelo
             </label>
             <input
@@ -199,7 +239,10 @@ export function QuickWhatsAppQuote() {
           </div>
 
           <div>
-            <label htmlFor="device-issue" className="mb-1 block text-xs font-medium nt-title sm:mb-1.5 sm:text-sm">
+            <label
+              htmlFor="device-issue"
+              className="mb-1 block text-xs font-medium nt-title sm:mb-1.5 sm:text-sm"
+            >
               ¿Qué problema tiene o qué mantenimiento necesitas?
             </label>
             <textarea
