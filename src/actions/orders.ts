@@ -1,0 +1,259 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { sql } from '@/lib/db';
+import { isAdminAuthenticated } from '@/actions/auth';
+import type { OrderStatus, RepairOrder, ServiceCategory } from '@/types/workshop';
+
+export interface PublicOrderResult {
+  success: boolean;
+  order?: {
+    folio: string;
+    customer_name: string;
+    device_model: string;
+    technical_note: string;
+    total_amount: number;
+    status: 'recibido' | 'listo';
+    updated_at: string;
+  };
+  error?: string;
+}
+
+// 1. Crear solicitud de cotización desde la web (estado: por_confirmar)
+export async function createQuoteRequest(data: {
+  customer_name: string;
+  device_category: ServiceCategory;
+  device_model: string;
+  issue: string;
+}): Promise<{ success: boolean; folio?: string; error?: string }> {
+  const customerName = data.customer_name.trim();
+  const deviceModel = data.device_model.trim();
+  const issue = data.issue.trim();
+
+  if (!customerName || !deviceModel || !issue) {
+    return { success: false, error: 'Completa tu nombre, el modelo del equipo y la falla.' };
+  }
+
+  try {
+    const rows = (await sql`
+      INSERT INTO repair_orders (
+        customer_name,
+        device_category,
+        device_model,
+        technical_note,
+        total_amount,
+        status
+      ) VALUES (
+        ${customerName},
+        ${data.device_category},
+        ${deviceModel},
+        ${`Cotización web: ${issue}`},
+        0,
+        'por_confirmar'
+      )
+      RETURNING folio
+    `) as unknown as Array<{ folio: string }>;
+
+    revalidatePath('/admin');
+    return { success: true, folio: rows[0].folio };
+  } catch (error) {
+    console.error('Error al registrar cotización:', error);
+    return { success: false, error: 'No se pudo generar el folio. Intenta nuevamente.' };
+  }
+}
+
+// 2. Consulta pública para el cliente
+export async function getOrderByFolio(rawFolio: string): Promise<PublicOrderResult> {
+  const folio = rawFolio.trim().toUpperCase();
+
+  if (!folio) {
+    return { success: false, error: 'Ingresa tu número de folio (ej. NT-101).' };
+  }
+
+  try {
+    const rows = (await sql`
+      SELECT folio, customer_name, device_model, technical_note, total_amount, status, updated_at
+      FROM repair_orders
+      WHERE UPPER(folio) = ${folio}
+      LIMIT 1
+    `) as unknown as Array<{
+      folio: string;
+      customer_name: string;
+      device_model: string;
+      technical_note: string;
+      total_amount: number;
+      status: OrderStatus;
+      updated_at: string;
+    }>;
+
+    if (rows.length === 0) {
+      return {
+        success: false,
+        error: 'No encontramos ese folio. Verifica que esté bien escrito o contáctanos por WhatsApp.',
+      };
+    }
+
+    const order = rows[0];
+
+    if (order.status === 'por_confirmar') {
+      return {
+        success: false,
+        error: `El folio ${order.folio} está pendiente de confirmar. Envíanos tu mensaje por WhatsApp o trae tu equipo al taller para darle ingreso.`,
+      };
+    }
+
+    if (order.status === 'entregado') {
+      return {
+        success: false,
+        error: 'Este folio ya fue marcado como entregado. Si tienes alguna duda, escríbenos por WhatsApp.',
+      };
+    }
+
+    return {
+      success: true,
+      order: {
+        ...order,
+        status: order.status,
+      },
+    };
+  } catch (error) {
+    console.error('Error al consultar folio:', error);
+    return { success: false, error: 'Error al consultar el folio. Intenta nuevamente.' };
+  }
+}
+
+// 3. Obtener todas las órdenes en /admin (Por confirmar primero)
+export async function getAllOrdersForAdmin(): Promise<RepairOrder[]> {
+  const authed = await isAdminAuthenticated();
+  if (!authed) return [];
+
+  const rows = (await sql`
+    SELECT *
+    FROM repair_orders
+    ORDER BY
+      CASE status
+        WHEN 'por_confirmar' THEN 1
+        WHEN 'recibido' THEN 2
+        WHEN 'listo' THEN 3
+        WHEN 'entregado' THEN 4
+      END,
+      updated_at DESC
+  `) as unknown as RepairOrder[];
+
+  return rows;
+}
+
+// 4. Confirmar una solicitud web (pasa de 'por_confirmar' a 'recibido' conservando su folio)
+export async function confirmQuoteOrder(id: number): Promise<{ success: boolean; error?: string }> {
+  const authed = await isAdminAuthenticated();
+  if (!authed) return { success: false, error: 'No autorizado.' };
+
+  try {
+    await sql`
+      UPDATE repair_orders
+      SET
+        status = 'recibido',
+        technical_note = 'Equipo recibido en taller para revisión sin costo.',
+        updated_at = NOW()
+      WHERE id = ${id}
+    `;
+
+    revalidatePath('/admin');
+    return { success: true };
+  } catch (error) {
+    console.error('Error al confirmar orden:', error);
+    return { success: false, error: 'No se pudo confirmar la orden.' };
+  }
+}
+
+// 5. Crear orden manualmente desde /admin (folio opcional: si se deja vacío se genera solo)
+export async function createRepairOrder(formData: FormData): Promise<{ success: boolean; error?: string }> {
+  const authed = await isAdminAuthenticated();
+  if (!authed) return { success: false, error: 'No autorizado.' };
+
+  const manualFolio = String(formData.get('folio') ?? '').trim().toUpperCase();
+  const customerName = String(formData.get('customer_name') ?? '').trim();
+  const deviceCategory = String(formData.get('device_category') ?? 'celular') as ServiceCategory;
+  const deviceModel = String(formData.get('device_model') ?? '').trim();
+  const technicalNote = String(formData.get('technical_note') ?? '').trim();
+  const totalAmount = Number(formData.get('total_amount') ?? 0);
+
+  if (!customerName || !deviceModel) {
+    return { success: false, error: 'Nombre del cliente y modelo de equipo son obligatorios.' };
+  }
+
+  const note = technicalNote || 'Equipo recibido en taller para revisión sin costo.';
+  const amount = Number.isFinite(totalAmount) ? Math.max(0, Math.round(totalAmount)) : 0;
+
+  try {
+    if (manualFolio) {
+      await sql`
+        INSERT INTO repair_orders (
+          folio, customer_name, device_category, device_model, technical_note, total_amount, status
+        ) VALUES (
+          ${manualFolio}, ${customerName}, ${deviceCategory}, ${deviceModel}, ${note}, ${amount}, 'recibido'
+        )
+      `;
+    } else {
+      await sql`
+        INSERT INTO repair_orders (
+          customer_name, device_category, device_model, technical_note, total_amount, status
+        ) VALUES (
+          ${customerName}, ${deviceCategory}, ${deviceModel}, ${note}, ${amount}, 'recibido'
+        )
+      `;
+    }
+
+    revalidatePath('/admin');
+    return { success: true };
+  } catch (error) {
+    console.error('Error al crear orden:', error);
+    return { success: false, error: 'No se pudo guardar la orden (verifica que el folio no esté repetido).' };
+  }
+}
+
+// 6. Actualizar estado, nota y total a pagar desde /admin
+export async function updateRepairOrder(
+  id: number,
+  data: {
+    status: OrderStatus;
+    total_amount: number;
+    technical_note: string;
+  }
+): Promise<{ success: boolean; error?: string }> {
+  const authed = await isAdminAuthenticated();
+  if (!authed) return { success: false, error: 'No autorizado.' };
+
+  try {
+    await sql`
+      UPDATE repair_orders
+      SET
+        status = ${data.status},
+        total_amount = ${Math.max(0, Math.round(data.total_amount))},
+        technical_note = ${data.technical_note.trim()},
+        updated_at = NOW()
+      WHERE id = ${id}
+    `;
+
+    revalidatePath('/admin');
+    return { success: true };
+  } catch (error) {
+    console.error('Error al actualizar orden:', error);
+    return { success: false, error: 'No se pudo actualizar la orden.' };
+  }
+}
+
+// 7. Eliminar orden en /admin
+export async function deleteRepairOrder(id: number): Promise<{ success: boolean; error?: string }> {
+  const authed = await isAdminAuthenticated();
+  if (!authed) return { success: false, error: 'No autorizado.' };
+
+  try {
+    await sql`DELETE FROM repair_orders WHERE id = ${id}`;
+    revalidatePath('/admin');
+    return { success: true };
+  } catch (error) {
+    console.error('Error al eliminar orden:', error);
+    return { success: false, error: 'No se pudo eliminar la orden.' };
+  }
+}
