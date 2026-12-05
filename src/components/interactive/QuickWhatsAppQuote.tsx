@@ -80,39 +80,43 @@ export function QuickWhatsAppQuote() {
   }
 
   return (
-    <div className="nt-card p-6 shadow-xl sm:p-8">
-      <div className="mb-5">
-        <span className="nt-badge-whatsapp uppercase tracking-wider">
+    <div className="nt-card p-4 shadow-xl sm:p-8">
+      <div className="mb-3.5 sm:mb-5">
+        <span className="nt-badge-whatsapp text-[10px] uppercase tracking-wider sm:text-xs">
           Atención directa · Revisión sin costo
         </span>
-        <h3 className="mt-2 text-2xl font-bold nt-title">Pide tu cotización por WhatsApp</h3>
-        <p className="mt-1 text-sm nt-muted">
+        <h3 className="mt-1.5 text-lg font-bold nt-title sm:mt-2 sm:text-2xl">
+          Pide tu cotización por WhatsApp
+        </h3>
+        <p className="mt-1 text-xs nt-muted sm:text-sm">
           Genera tu folio de consulta y envíanos los datos de tu equipo para cotizarte al momento.
         </p>
       </div>
 
       {generatedData ? (
-        <div className="nt-subcard space-y-4 p-5">
+        <div className="nt-subcard space-y-3 p-4 sm:space-y-4 sm:p-5">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="h-6 w-6 shrink-0" style={{ color: 'var(--nt-whatsapp)' }} />
+            <CheckCircle2 className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" style={{ color: 'var(--nt-whatsapp)' }} />
             <div>
-              <p className="font-bold nt-title">¡Folio generado correctamente!</p>
+              <p className="text-sm font-bold nt-title sm:text-base">¡Folio generado correctamente!</p>
               <p className="text-xs nt-muted">Guarda este número para dar seguimiento a tu equipo.</p>
             </div>
           </div>
 
-          <div className="nt-card flex items-center justify-between px-4 py-3">
+          <div className="nt-card flex items-center justify-between px-3.5 py-2.5 sm:px-4 sm:py-3">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider nt-muted">
+              <span className="text-[10px] font-semibold uppercase tracking-wider nt-muted sm:text-[11px]">
                 Tu folio de cotización
               </span>
-              <p className="font-mono text-2xl font-extrabold nt-accent">{generatedData.folio}</p>
+              <p className="font-mono text-xl font-extrabold nt-accent sm:text-2xl">
+                {generatedData.folio}
+              </p>
             </div>
 
             <button
               type="button"
               onClick={handleCopyFolio}
-              className="nt-btn-secondary px-3 py-2 text-xs"
+              className="nt-btn-secondary px-3 py-1.5 text-xs sm:py-2"
             >
               {copied ? (
                 <>
@@ -130,9 +134,9 @@ export function QuickWhatsAppQuote() {
 
           <a
             href={generatedData.whatsappUrl}
-            className="nt-btn-whatsapp w-full px-5 py-3.5 text-sm"
+            className="nt-btn-whatsapp w-full px-4 py-3 text-sm sm:px-5 sm:py-3.5"
           >
-            <WhatsAppIcon className="h-5 w-5" />
+            <WhatsAppIcon className="h-4 w-4 sm:h-5 sm:w-5" />
             Abrir WhatsApp con mi folio {generatedData.folio}
           </a>
 
@@ -145,9 +149,9 @@ export function QuickWhatsAppQuote() {
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-2.5 sm:space-y-4">
           <div>
-            <label htmlFor="customer-name" className="mb-1.5 block text-sm font-medium nt-title">
+            <label htmlFor="customer-name" className="mb-1 block text-xs font-medium nt-title sm:mb-1.5 sm:text-sm">
               Tu nombre
             </label>
             <input
@@ -157,19 +161,19 @@ export function QuickWhatsAppQuote() {
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder="Ej. Luis Martínez"
-              className="nt-input px-4 py-3 text-sm"
+              className="nt-input px-3.5 py-2 text-sm sm:px-4 sm:py-3"
             />
           </div>
 
           <div>
-            <label htmlFor="device-type" className="mb-1.5 block text-sm font-medium nt-title">
+            <label htmlFor="device-type" className="mb-1 block text-xs font-medium nt-title sm:mb-1.5 sm:text-sm">
               Tipo de equipo o servicio
             </label>
             <select
               id="device-type"
               value={deviceCategory}
               onChange={(e) => setDeviceCategory(e.target.value as ServiceCategory)}
-              className="nt-input px-4 py-3 text-sm"
+              className="nt-input px-3.5 py-2 text-sm sm:px-4 sm:py-3"
             >
               {SERVICE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -180,7 +184,7 @@ export function QuickWhatsAppQuote() {
           </div>
 
           <div>
-            <label htmlFor="device-model" className="mb-1.5 block text-sm font-medium nt-title">
+            <label htmlFor="device-model" className="mb-1 block text-xs font-medium nt-title sm:mb-1.5 sm:text-sm">
               Marca y modelo
             </label>
             <input
@@ -190,42 +194,42 @@ export function QuickWhatsAppQuote() {
               value={model}
               onChange={(e) => setModel(e.target.value)}
               placeholder="Ej. Control PS5 DualSense, Laptop HP 15, Samsung A54..."
-              className="nt-input px-4 py-3 text-sm"
+              className="nt-input px-3.5 py-2 text-sm sm:px-4 sm:py-3"
             />
           </div>
 
           <div>
-            <label htmlFor="device-issue" className="mb-1.5 block text-sm font-medium nt-title">
+            <label htmlFor="device-issue" className="mb-1 block text-xs font-medium nt-title sm:mb-1.5 sm:text-sm">
               ¿Qué problema tiene o qué mantenimiento necesitas?
             </label>
             <textarea
               id="device-issue"
-              rows={3}
+              rows={2}
               required
               value={issue}
               onChange={(e) => setIssue(e.target.value)}
               placeholder="Ej. La palanca izquierda se mueve sola (drift), no carga, se calienta mucho..."
-              className="nt-input px-4 py-3 text-sm"
+              className="nt-input px-3.5 py-2 text-sm sm:px-4 sm:py-3"
             />
           </div>
 
-          {errorMsg && <div className="nt-alert-error px-4 py-3 text-xs">{errorMsg}</div>}
+          {errorMsg && <div className="nt-alert-error px-3.5 py-2.5 text-xs">{errorMsg}</div>}
 
           <button
             type="submit"
             disabled={isPending}
-            className="nt-btn-whatsapp w-full px-6 py-3.5 text-base"
+            className="nt-btn-whatsapp w-full px-4 py-3 text-sm sm:px-6 sm:py-3.5 sm:text-base"
           >
             {isPending ? (
               <>
-                <Loader2 className="h-5 w-5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin sm:h-5 sm:w-5" />
                 Generando folio...
               </>
             ) : (
               <>
-                <WhatsAppIcon className="h-5 w-5" />
+                <WhatsAppIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                 Generar folio y enviar por WhatsApp
-                <Send className="h-4 w-4" />
+                <Send className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </>
             )}
           </button>

@@ -11,6 +11,7 @@ export interface RepairOrder {
   id: number;
   folio: string;
   customer_name: string;
+  customer_phone: string;
   device_category: ServiceCategory;
   device_model: string;
   technical_note: string;

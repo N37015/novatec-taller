@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useEffect } from 'react';
 import {
   Search,
   X,
@@ -17,7 +17,8 @@ import {
   deleteRepairOrder,
   confirmQuoteOrder,
 } from '@/actions/orders';
-import { formatMXN } from '@/lib/utils';
+import { formatMXN, buildCustomerWhatsAppUrl } from '@/lib/utils';
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import type { OrderStatus, RepairOrder } from '@/types/workshop';
 
 export function OrdersManager({ initialOrders }: { initialOrders: RepairOrder[] }) {
@@ -44,7 +45,8 @@ export function OrdersManager({ initialOrders }: { initialOrders: RepairOrder[] 
     const matchesSearch =
       order.folio.toLowerCase().includes(normalizedQuery) ||
       order.customer_name.toLowerCase().includes(normalizedQuery) ||
-      order.device_model.toLowerCase().includes(normalizedQuery);
+      order.device_model.toLowerCase().includes(normalizedQuery) ||
+      (order.customer_phone && order.customer_phone.toLowerCase().includes(normalizedQuery));
 
     return matchesStatus && matchesSearch;
   });
@@ -61,7 +63,7 @@ export function OrdersManager({ initialOrders }: { initialOrders: RepairOrder[] 
         </div>
       )}
 
-      {/* Buscador por folio, cliente o equipo */}
+      {/* Buscador por folio, cliente, equipo o teléfono */}
       <div className="nt-card p-4 sm:p-5">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 nt-muted" />
@@ -69,7 +71,7 @@ export function OrdersManager({ initialOrders }: { initialOrders: RepairOrder[] 
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar por folio (ej. NT-101), nombre del cliente o modelo..."
+            placeholder="Buscar por folio (ej. NT-101), cliente, teléfono o modelo..."
             aria-label="Buscar por folio"
             className="nt-input py-3 pl-11 pr-10 text-sm"
           />
@@ -161,7 +163,12 @@ function OrderEditCard({
   const [status, setStatus] = useState<OrderStatus>(order.status);
   const [totalAmount, setTotalAmount] = useState<number>(order.total_amount);
   const [technicalNote, setTechnicalNote] = useState<string>(order.technical_note);
+  const [siteUrl, setSiteUrl] = useState('');
   const [isSaving, startSaving] = useTransition();
+
+  useEffect(() => {
+    setSiteUrl(window.location.origin);
+  }, []);
 
   function handleConfirmReception() {
     startSaving(async () => {
@@ -241,6 +248,15 @@ function OrderEditCard({
     );
   }
 
+  const notifyCustomerUrl = order.customer_phone
+    ? buildCustomerWhatsAppUrl(
+        order.customer_phone,
+        status === 'listo'
+          ? `Hola *${order.customer_name}*, tu equipo (*${order.device_model}*, folio *${order.folio}*) ya está *LISTO PARA ENTREGA* en Nova Tec.\n• *Total a pagar:* ${formatMXN(totalAmount)}\n• *Detalle:* ${technicalNote}`
+          : `Hola *${order.customer_name}*, te compartimos el seguimiento de tu equipo (*${order.device_model}*) con folio *${order.folio}* en Nova Tec.\nConsulta el estado aquí: ${siteUrl}/#rastrear`
+      )
+    : null;
+
   return (
     <div className="nt-card p-5">
       <div
@@ -251,7 +267,10 @@ function OrderEditCard({
           <span className="font-mono text-base font-bold nt-accent">{order.folio}</span>
           <span className="mx-2 nt-muted">·</span>
           <span className="font-semibold nt-title">{order.customer_name}</span>
-          <p className="text-xs nt-muted">{order.device_model}</p>
+          <p className="text-xs nt-muted">
+            {order.device_model}
+            {order.customer_phone ? ` · Tel: ${order.customer_phone}` : ''}
+          </p>
         </div>
 
         <span className="text-sm font-bold nt-title">{formatMXN(totalAmount)}</span>
@@ -331,6 +350,16 @@ function OrderEditCard({
             <Save className="h-3.5 w-3.5" />
             Guardar cambios
           </button>
+
+          {notifyCustomerUrl && (
+            <a
+              href={notifyCustomerUrl}
+              className="nt-btn-whatsapp p-2"
+              title={`Escribir a ${order.customer_phone}`}
+            >
+              <WhatsAppIcon className="h-4 w-4" />
+            </a>
+          )}
         </div>
       </div>
     </div>

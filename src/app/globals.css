@@ -269,3 +269,35 @@
     color: #065f46;
   }
 }
+
+/* Compactar vista en celular sin afectar PC */
+@media (max-width: 639px) {
+  .nt-mobile-compact main section {
+    padding-top: 1.75rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .nt-mobile-compact .nt-card {
+    padding: 0.9rem;
+    border-radius: 0.875rem;
+  }
+
+  .nt-mobile-compact .nt-subcard {
+    padding: 0.75rem;
+  }
+
+  .nt-mobile-compact main h1 {
+    font-size: 1.55rem;
+    line-height: 1.2;
+  }
+
+  .nt-mobile-compact main h2 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  .nt-mobile-compact main h3 {
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+}

@@ -36,31 +36,37 @@ const SERVICES = [
 
 export function ServicesSection() {
   return (
-    <section id="servicios" className="nt-section py-16 sm:py-20">
+    <section id="servicios" className="nt-section py-8 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl">
-          <span className="text-xs font-semibold uppercase tracking-wider nt-accent">
+          <span className="text-[11px] font-semibold uppercase tracking-wider nt-accent sm:text-xs">
             Especialidades del taller
           </span>
-          <h2 className="mt-2 text-3xl font-extrabold nt-title sm:text-4xl">
+          <h2 className="mt-1 text-2xl font-extrabold nt-title sm:mt-2 sm:text-4xl">
             ¿Qué reparamos en Nova Tec?
           </h2>
-          <p className="mt-3 nt-muted">
+          <p className="mt-1.5 text-xs nt-muted sm:mt-3 sm:text-base">
             Cada equipo se revisa sin costo antes de darte un presupuesto exacto según el modelo y la falla.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-12">
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-            {SERVICES.map((service) => {
+        <div className="mt-5 grid gap-5 sm:mt-10 lg:grid-cols-12 lg:items-start lg:gap-8">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:col-span-7">
+            {SERVICES.map((service, index) => {
               const Icon = service.icon;
+              const isLastOdd = index === SERVICES.length - 1;
               return (
-                <div key={service.title} className="nt-card p-5">
-                  <div className="nt-icon-box h-11 w-11">
-                    <Icon className="h-6 w-6" />
+                <div
+                  key={service.title}
+                  className={`nt-card p-3 sm:p-5 ${isLastOdd ? 'col-span-2 sm:col-span-1' : ''}`}
+                >
+                  <div className="nt-icon-box h-8 w-8 sm:h-11 sm:w-11">
+                    <Icon className="h-4 w-4 sm:h-6 sm:w-6" />
                   </div>
-                  <h3 className="mt-4 text-lg font-bold nt-title">{service.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed nt-muted">
+                  <h3 className="mt-2 text-xs font-bold leading-snug nt-title sm:mt-4 sm:text-lg">
+                    {service.title}
+                  </h3>
+                  <p className="mt-1 line-clamp-3 text-[11px] leading-snug nt-muted sm:mt-2 sm:line-clamp-none sm:text-sm sm:leading-relaxed">
                     {service.description}
                   </p>
                 </div>

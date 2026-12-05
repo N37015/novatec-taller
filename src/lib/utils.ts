@@ -29,8 +29,49 @@ export function formatMXN(amount: number): string {
   }).format(amount);
 }
 
-// Abre directo la app de WhatsApp (Android, iOS y WhatsApp Desktop) sin página intermedia
+// Enlace para que el cliente escriba al taller
 export function buildWhatsAppUrl(message: string): string {
   const encoded = encodeURIComponent(message);
   return `whatsapp://send?phone=${NOVATEC_INFO.whatsappNumber}&text=${encoded}`;
+}
+
+// Limpia el número del cliente y agrega 52 si tiene 10 dígitos
+export function normalizeMexicoPhone(rawPhone: string): string {
+  const digits = rawPhone.replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.length === 10) return `52${digits}`;
+  if (digits.length === 13 && digits.startsWith('521')) {
+    return `52${digits.slice(3)}`;
+  }
+  return digits;
+}
+
+// Enlace directo de WhatsApp hacia el número del cliente
+export function buildCustomerWhatsAppUrl(phone: string, message: string): string {
+  const cleanPhone = normalizeMexicoPhone(phone);
+  const encoded = encodeURIComponent(message);
+  return `whatsapp://send?phone=${cleanPhone}&text=${encoded}`;
+}
+
+// Mensaje automático de comprobante con folio y enlace de rastreo
+export function buildOrderReceiptMessage(params: {
+  folio: string;
+  customerName: string;
+  deviceModel: string;
+  technicalNote: string;
+  totalAmount: number;
+  siteUrl: string;
+}): string {
+  const totalText =
+    params.totalAmount > 0 ? formatMXN(params.totalAmount) : 'Revisión sin costo / Por confirmar';
+
+  return (
+    `Hola *${params.customerName}*, tu equipo fue registrado en *${NOVATEC_INFO.name}*:\n` +
+    `• *Folio:* ${params.folio}\n` +
+    `• *Equipo:* ${params.deviceModel}\n` +
+    `• *Observación:* ${params.technicalNote}\n` +
+    `• *Total:* ${totalText}\n\n` +
+    `Consulta el estado de tu reparación aquí:\n` +
+    `${params.siteUrl}/#rastrear`
+  );
 }

@@ -165,50 +165,66 @@ export async function confirmQuoteOrder(id: number): Promise<{ success: boolean;
     return { success: false, error: 'No se pudo confirmar la orden.' };
   }
 }
-
-// 5. Crear orden manualmente desde /admin (folio opcional: si se deja vacío se genera solo)
-export async function createRepairOrder(formData: FormData): Promise<{ success: boolean; error?: string }> {
+export interface CreatedOrderSummary {
+  folio: string;
+  customer_name: string;
+  customer_phone: string;
+  device_model: string;
+  technical_note: string;
+  total_amount: number;
+}
+// 5. Crear orden manualmente desde /admin/registrar (devuelve los datos para enviar por WhatsApp)
+export async function createRepairOrder(
+  formData: FormData
+): Promise<{ success: boolean; order?: CreatedOrderSummary; error?: string }> {
   const authed = await isAdminAuthenticated();
   if (!authed) return { success: false, error: 'No autorizado.' };
 
   const manualFolio = String(formData.get('folio') ?? '').trim().toUpperCase();
   const customerName = String(formData.get('customer_name') ?? '').trim();
+  const customerPhone = String(formData.get('customer_phone') ?? '').trim();
   const deviceCategory = String(formData.get('device_category') ?? 'celular') as ServiceCategory;
   const deviceModel = String(formData.get('device_model') ?? '').trim();
   const technicalNote = String(formData.get('technical_note') ?? '').trim();
   const totalAmount = Number(formData.get('total_amount') ?? 0);
 
-  if (!customerName || !deviceModel) {
-    return { success: false, error: 'Nombre del cliente y modelo de equipo son obligatorios.' };
+  if (!customerName || !customerPhone || !deviceModel) {
+    return {
+      success: false,
+      error: 'Nombre del cliente, teléfono y modelo del equipo son obligatorios.',
+    };
   }
 
   const note = technicalNote || 'Equipo recibido en taller para revisión sin costo.';
   const amount = Number.isFinite(totalAmount) ? Math.max(0, Math.round(totalAmount)) : 0;
 
   try {
-    if (manualFolio) {
-      await sql`
-        INSERT INTO repair_orders (
-          folio, customer_name, device_category, device_model, technical_note, total_amount, status
-        ) VALUES (
-          ${manualFolio}, ${customerName}, ${deviceCategory}, ${deviceModel}, ${note}, ${amount}, 'recibido'
-        )
-      `;
-    } else {
-      await sql`
-        INSERT INTO repair_orders (
-          customer_name, device_category, device_model, technical_note, total_amount, status
-        ) VALUES (
-          ${customerName}, ${deviceCategory}, ${deviceModel}, ${note}, ${amount}, 'recibido'
-        )
-      `;
-    }
+    const rows = (manualFolio
+      ? await sql`
+          INSERT INTO repair_orders (
+            folio, customer_name, customer_phone, device_category, device_model, technical_note, total_amount, status
+          ) VALUES (
+            ${manualFolio}, ${customerName}, ${customerPhone}, ${deviceCategory}, ${deviceModel}, ${note}, ${amount}, 'recibido'
+          )
+          RETURNING folio, customer_name, customer_phone, device_model, technical_note, total_amount
+        `
+      : await sql`
+          INSERT INTO repair_orders (
+            customer_name, customer_phone, device_category, device_model, technical_note, total_amount, status
+          ) VALUES (
+            ${customerName}, ${customerPhone}, ${deviceCategory}, ${deviceModel}, ${note}, ${amount}, 'recibido'
+          )
+          RETURNING folio, customer_name, customer_phone, device_model, technical_note, total_amount
+        `) as unknown as CreatedOrderSummary[];
 
     revalidatePath('/admin');
-    return { success: true };
+    return { success: true, order: rows[0] };
   } catch (error) {
     console.error('Error al crear orden:', error);
-    return { success: false, error: 'No se pudo guardar la orden (verifica que el folio no esté repetido).' };
+    return {
+      success: false,
+      error: 'No se pudo guardar la orden (verifica que el folio no esté repetido).',
+    };
   }
 }
 

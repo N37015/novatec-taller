@@ -12,7 +12,7 @@ export default async function HomePage() {
   const galleryItems = await getGalleryItems();
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="nt-mobile-compact flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1">
         <HeroSection />
@@ -20,10 +20,10 @@ export default async function HomePage() {
         <GallerySection items={galleryItems} />
         <LocationAndRulesSection />
       </main>
-      <footer className="py-8 text-center text-sm nt-muted">
+      <footer className="py-5 text-center text-xs nt-muted sm:py-8 sm:text-sm">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <p className="font-semibold nt-title">{NOVATEC_INFO.name}</p>
-          <p className="mt-1">{NOVATEC_INFO.address}</p>
+          <p className="mt-0.5 sm:mt-1">{NOVATEC_INFO.address}</p>
         </div>
       </footer>
     </div>
