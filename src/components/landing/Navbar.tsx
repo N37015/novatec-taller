@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { WhatsAppButton } from '@/components/ui/WhatsAppButton';
 import { Cpu, MessageCircle } from 'lucide-react';
 import { buildWhatsAppUrl, NOVATEC_INFO } from '@/lib/utils';
 
@@ -39,10 +40,9 @@ export function Navbar() {
           </a>
         </nav>
 
-      <a href={quickChatUrl} className="nt-btn-whatsapp px-4 py-2.5 text-sm">
-        <MessageCircle className="h-4 w-4" />
-        <span>WhatsApp</span>
-        </a>
+     <WhatsAppButton message="Hola Nova Tec, me gustaría pedir información sobre una reparación.">
+     WhatsApp
+     </WhatsAppButton>
       </div>
     </header>
   );

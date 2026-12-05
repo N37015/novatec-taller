@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { getOrderByFolio, type PublicOrderResult } from '@/actions/orders';
 import { buildWhatsAppUrl, formatMXN } from '@/lib/utils';
+import { WhatsAppButton } from '@/components/ui/WhatsAppButton';
 
 export function OrderTracker() {
   const [folioInput, setFolioInput] = useState('');
@@ -161,13 +162,13 @@ export function OrderTracker() {
                 Confirmar recolección
               </a>
             ) : (
-              <a
-                href={inquiryUrl}
-                className="nt-btn-secondary px-5 py-3 text-sm"
-              >
-                <MessageCircle className="h-5 w-5" style={{ color: 'var(--nt-whatsapp)' }} />
-                Consultar por WhatsApp
-              </a>
+              <WhatsAppButton
+              message={`Hola Nova Tec, soy *${order.customer_name}*. Confirmo que pasaré a recoger mi equipo:\n• *Folio:* ${order.folio}\n• *Equipo:* ${order.device_model}\n• *Total a pagar:* ${formatMXN(order.total_amount)}`}
+              className="px-5 py-3 text-sm"
+              iconClassName="h-5 w-5"
+            >
+              Confirmar recolección
+            </WhatsAppButton>
             )}
           </div>
         </div>

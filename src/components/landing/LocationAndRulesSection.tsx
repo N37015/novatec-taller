@@ -7,6 +7,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { buildWhatsAppUrl, NOVATEC_INFO } from '@/lib/utils';
+import { WhatsAppButton } from '@/components/ui/WhatsAppButton';
 
 export function LocationAndRulesSection() {
   const whatsappUrl = buildWhatsAppUrl(
@@ -70,14 +71,12 @@ export function LocationAndRulesSection() {
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
 
-              <a
-                href={whatsappUrl}
-       
-                className="nt-btn-secondary px-4 py-2.5 text-sm"
-              >
-                <MessageCircle className="h-4 w-4" style={{ color: 'var(--nt-whatsapp)' }} />
-                WhatsApp directo
-              </a>
+             <WhatsAppButton
+              variant="secondary"
+              message="Hola Nova Tec, quisiera confirmar si se encuentran abiertos para llevar un equipo."
+            >
+              WhatsApp directo
+            </WhatsAppButton>
             </div>
           </div>
 

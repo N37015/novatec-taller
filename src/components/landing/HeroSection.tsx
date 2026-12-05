@@ -1,6 +1,7 @@
 import { MapPin, MessageCircle, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { OrderTracker } from '@/components/interactive/OrderTracker';
 import { buildWhatsAppUrl, NOVATEC_INFO } from '@/lib/utils';
+import { WhatsAppButton } from '@/components/ui/WhatsAppButton';
 
 export function HeroSection() {
   const heroWhatsAppUrl = buildWhatsAppUrl(
@@ -43,13 +44,13 @@ export function HeroSection() {
           </div>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a
-              href={heroWhatsAppUrl}
-              className="nt-btn-whatsapp px-6 py-3.5 text-base"
-            >
-              <MessageCircle className="h-5 w-5" />
-              Escribir por WhatsApp
-            </a>
+         <WhatsAppButton
+          message="Hola Nova Tec, tengo un equipo que necesita revisión."
+          className="px-6 py-3.5 text-base"
+          iconClassName="h-5 w-5"
+        >
+          Escribir por WhatsApp
+        </WhatsAppButton>
 
             <a
               href={NOVATEC_INFO.socials.googleMaps}

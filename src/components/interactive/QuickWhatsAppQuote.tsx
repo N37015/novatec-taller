@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { MessageCircle, Send, CheckCircle2, Copy, Check, Loader2 } from 'lucide-react';
+import { Send, CheckCircle2, Copy, Check, Loader2 } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { createQuoteRequest } from '@/actions/orders';
 import { buildWhatsAppUrl } from '@/lib/utils';
 import type { ServiceCategory } from '@/types/workshop';
@@ -59,7 +60,6 @@ export function QuickWhatsAppQuote() {
       const whatsappUrl = buildWhatsAppUrl(message);
       setGeneratedData({ folio: res.folio, whatsappUrl });
 
-      // Intenta abrir WhatsApp automáticamente
       window.location.href = whatsappUrl;
     });
   }
@@ -131,10 +131,10 @@ export function QuickWhatsAppQuote() {
           <a
             href={generatedData.whatsappUrl}
             className="nt-btn-whatsapp w-full px-5 py-3.5 text-sm"
-            >
-            <MessageCircle className="h-5 w-5" />
+          >
+            <WhatsAppIcon className="h-5 w-5" />
             Abrir WhatsApp con mi folio {generatedData.folio}
-            </a>
+          </a>
 
           <button
             type="button"
@@ -223,7 +223,7 @@ export function QuickWhatsAppQuote() {
               </>
             ) : (
               <>
-                <MessageCircle className="h-5 w-5" />
+                <WhatsAppIcon className="h-5 w-5" />
                 Generar folio y enviar por WhatsApp
                 <Send className="h-4 w-4" />
               </>
