@@ -101,41 +101,6 @@ export function LocationAndRulesSection() {
                 ))}
               </ul>
             </div>
-
-            <div className="mt-8 border-t pt-6" style={{ borderColor: 'var(--nt-border)' }}>
-              <p className="text-xs font-semibold uppercase tracking-wider nt-muted">
-                Síguenos y contáctanos
-              </p>
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <a
-                  href={whatsappUrl}
-            
-                  className="nt-btn-secondary px-3 py-2.5 text-sm"
-                >
-                  WhatsApp
-                </a>
-                <a
-                  href={NOVATEC_INFO.socials.facebook}
-                  className="nt-btn-secondary px-3 py-2.5 text-sm"
-                >
-                  Facebook
-                </a>
-                <a
-                  href={NOVATEC_INFO.socials.youtube}
-              
-                  className="nt-btn-secondary px-3 py-2.5 text-sm"
-                >
-                  YouTube
-                </a>
-                <a
-                  href={NOVATEC_INFO.socials.googleMaps}
-            
-                  className="nt-btn-secondary px-3 py-2.5 text-sm"
-                >
-                  Maps
-                </a>
-              </div>
-            </div>
           </div>
         </div>
       </div>
