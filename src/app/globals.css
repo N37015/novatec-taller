@@ -1,309 +1,60 @@
 @import "tailwindcss";
 
 /* =========================================================
-   TEMA CELESTE CLARO - NOVA TEC
+   1. PALETA CENTRAL NOVA-TECH (EDITA AQUÍ LOS COLORES)
    ========================================================= */
 :root {
-  /* Fondos */
-  --nt-bg-page: #f0f9ff;        /* Celeste muy claro para el fondo general */
-  --nt-bg-surface: #ffffff;     /* Blanco puro para tarjetas principales */
-  --nt-bg-input: #e0f2fe;       /* Celeste suave para inputs y sub-tarjetas */
-  --nt-border: #bae6fd;         /* Bordes en tono celeste */
+  color-scheme: dark;
 
-  /* Textos */
-  --nt-text-main: #0c4a6e;      /* Azul marino profundo para títulos y texto */
-  --nt-text-muted: #475569;     /* Gris azulado para descripciones */
+  /* Fondos (Azul marino del logo) */
+  --nt-bg: #11162b;                 /* Fondo general de todas las páginas */
+  --nt-bg-surface: rgba(17, 22, 43, 0.92); /* Navbar, footer y barra flotante */
+  --nt-card-bg: #181f3b;            /* Tarjetas principales */
+  --nt-subcard-bg: #20294c;         /* Subtarjetas, cajas internas y botones secundarios */
+  --nt-input-bg: #121830;           /* Campos de texto y selectores */
 
-  /* Color principal de marca (Celeste vibrante) */
-  --nt-primary: #0284c7;
-  --nt-primary-hover: #0369a1;
-  --nt-primary-text: #ffffff;
+  /* Bordes */
+  --nt-border: #2a3561;             /* Borde estándar de tarjetas e inputs */
+  --nt-border-accent: rgba(115, 194, 198, 0.35);
 
-  /* Color de WhatsApp y estado "Listo para entrega" */
-  --nt-whatsapp: #059669;
-  --nt-whatsapp-hover: #047857;
-  --nt-whatsapp-text: #ffffff;
+  /* Textos (Blanco del cohete + gris azulado suave) */
+  --nt-title: #ffffff;              /* Títulos y textos destacados */
+  --nt-text: #e2e8f0;               /* Texto general */
+  --nt-muted: #94a3b8;              /* Subtítulos, etiquetas y descripciones */
 
-  /* Estados de alerta */
-  --nt-warning: #d97706;        /* Estado: Recibido en taller */
-  --nt-danger: #e11d48;         /* Errores, etiqueta "Antes" y eliminar */
+  /* Color principal de marca (Turquesa del logo) */
+  --nt-accent: #73c2c6;             /* Acentos, folios, íconos y botones primarios */
+  --nt-accent-hover: #8bd3d7;       /* Hover de botones primarios */
+  --nt-accent-fg: #0d1326;          /* Texto oscuro encima del turquesa para contraste */
+  --nt-accent-soft: rgba(115, 194, 198, 0.14); /* Fondo suave de badges e íconos */
 
-  /* Bordes redondeados */
-  --nt-radius-card: 1rem;
-  --nt-radius-btn: 0.75rem;
+  /* Botón de WhatsApp */
+  --nt-whatsapp: #25d366;
+  --nt-whatsapp-hover: #1fbe5b;
+  --nt-whatsapp-fg: #071a0e;
+
+  /* Estados y alertas */
+  --nt-success: #34d399;
+  --nt-success-soft: rgba(52, 211, 153, 0.14);
+  --nt-warning: #fbbf24;
+  --nt-warning-soft: rgba(251, 191, 36, 0.14);
+  --nt-danger: #f87171;
+  --nt-danger-soft: rgba(248, 113, 113, 0.14);
+  --nt-danger-hover: rgba(248, 113, 113, 0.25);
 }
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
-
-  body {
-    background-color: var(--nt-bg-page);
-    color: var(--nt-text-main);
-  }
-
-  ::selection {
-    background-color: var(--nt-primary);
-    color: var(--nt-primary-text);
-  }
-}
-
-@layer components {
-  /* Contenedores y tarjetas */
-  .nt-navbar {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    background-color: color-mix(in srgb, var(--nt-bg-surface) 92%, transparent);
-    border-bottom: 1px solid var(--nt-border);
-    backdrop-filter: blur(12px);
-  }
-
-  .nt-section {
-    border-bottom: 1px solid var(--nt-border);
-  }
-
-  .nt-hero-bg {
-    background: linear-gradient(180deg, #e0f2fe 0%, var(--nt-bg-page) 100%);
-    border-bottom: 1px solid var(--nt-border);
-  }
-
-  .nt-card {
-    background-color: var(--nt-bg-surface);
-    border: 1px solid var(--nt-border);
-    border-radius: var(--nt-radius-card);
-    box-shadow: 0 4px 20px -2px rgba(2, 132, 199, 0.08);
-  }
-
-  .nt-subcard {
-    background-color: var(--nt-bg-page);
-    border: 1px solid var(--nt-border);
-    border-radius: var(--nt-radius-btn);
-  }
-
-  /* Tipografía y acentos */
-  .nt-title {
-    color: var(--nt-text-main);
-  }
-
-  .nt-muted {
-    color: var(--nt-text-muted);
-  }
-
-  .nt-accent {
-    color: var(--nt-primary);
-  }
-
-  .nt-nav-link {
-    color: var(--nt-text-muted);
-    transition: color 0.15s ease;
-  }
-  .nt-nav-link:hover {
-    color: var(--nt-primary);
-  }
-
-  /* Etiquetas e íconos */
-  .nt-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 9999px;
-    padding: 0.25rem 0.75rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    background-color: #e0f2fe;
-    border: 1px solid var(--nt-border);
-    color: var(--nt-primary);
-  }
-
-  .nt-badge-whatsapp {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 9999px;
-    padding: 0.25rem 0.75rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    background-color: #d1fae5;
-    border: 1px solid #a7f3d0;
-    color: var(--nt-whatsapp);
-  }
-
-  .nt-icon-box {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--nt-radius-btn);
-    background-color: #e0f2fe;
-    border: 1px solid var(--nt-border);
-    color: var(--nt-primary);
-  }
-
-  /* Botones */
-  .nt-btn-primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: var(--nt-radius-btn);
-    background-color: var(--nt-primary);
-    color: var(--nt-primary-text);
-    font-weight: 700;
-    transition: background-color 0.15s ease, opacity 0.15s ease;
-  }
-  .nt-btn-primary:hover:not(:disabled) {
-    background-color: var(--nt-primary-hover);
-  }
-  .nt-btn-primary:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .nt-btn-whatsapp {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: var(--nt-radius-btn);
-    background-color: var(--nt-whatsapp);
-    color: var(--nt-whatsapp-text);
-    font-weight: 700;
-    transition: background-color 0.15s ease;
-  }
-  .nt-btn-whatsapp:hover {
-    background-color: var(--nt-whatsapp-hover);
-  }
-
-  .nt-btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: var(--nt-radius-btn);
-    background-color: var(--nt-bg-surface);
-    border: 1px solid var(--nt-border);
-    color: var(--nt-text-main);
-    font-weight: 600;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
-  }
-  .nt-btn-secondary:hover {
-    background-color: #e0f2fe;
-    border-color: var(--nt-primary);
-  }
-
-  .nt-btn-danger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.375rem;
-    border-radius: var(--nt-radius-btn);
-    background-color: #ffe4e6;
-    border: 1px solid #fecdd3;
-    color: var(--nt-danger);
-    font-weight: 600;
-    transition: background-color 0.15s ease;
-  }
-  .nt-btn-danger:hover {
-    background-color: #fecdd3;
-  }
-
-  /* Campos de formulario */
-  .nt-input {
-    width: 100%;
-    border-radius: var(--nt-radius-btn);
-    background-color: #f8fafc;
-    border: 1px solid var(--nt-border);
-    color: var(--nt-text-main);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-  .nt-input::placeholder {
-    color: var(--nt-text-muted);
-    opacity: 0.7;
-  }
-  .nt-input:focus {
-    outline: none;
-    background-color: #ffffff;
-    border-color: var(--nt-primary);
-    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
-  }
-
-  /* Estados de órdenes y alertas */
-  .nt-status-ready {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 9999px;
-    padding: 0.375rem 1rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    background-color: #d1fae5;
-    border: 1px solid #a7f3d0;
-    color: var(--nt-whatsapp);
-  }
-
-  .nt-status-received {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 9999px;
-    padding: 0.375rem 1rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    background-color: #fef3c7;
-    border: 1px solid #fde68a;
-    color: var(--nt-warning);
-  }
-
-  .nt-alert-error {
-    border-radius: var(--nt-radius-btn);
-    background-color: #ffe4e6;
-    border: 1px solid #fecdd3;
-    color: #9f1239;
-  }
-
-  .nt-alert-success {
-    border-radius: var(--nt-radius-btn);
-    background-color: #d1fae5;
-    border: 1px solid #a7f3d0;
-    color: #065f46;
-  }
-}
-
-/* Compactar vista en celular sin afectar PC */
-@media (max-width: 639px) {
-  .nt-mobile-compact main section {
-    padding-top: 1.75rem;
-    padding-bottom: 1.75rem;
-  }
-
-  .nt-mobile-compact .nt-card {
-    padding: 0.9rem;
-    border-radius: 0.875rem;
-  }
-
-  .nt-mobile-compact .nt-subcard {
-    padding: 0.75rem;
-  }
-
-  .nt-mobile-compact main h1 {
-    font-size: 1.55rem;
-    line-height: 1.2;
-  }
-
-  .nt-mobile-compact main h2 {
-    font-size: 1.25rem;
-    line-height: 1.25;
-  }
-
-  .nt-mobile-compact main h3 {
-    font-size: 1rem;
-    line-height: 1.3;
-  }
-}
-
+/* =========================================================
+   2. ESTILOS BASE Y NAVEGACIÓN SUAVE
+   ========================================================= */
 html {
   scroll-behavior: smooth;
+  background-color: var(--nt-bg);
+}
+
+body {
+  background-color: var(--nt-bg);
+  color: var(--nt-text);
+  min-height: 100vh;
 }
 
 section[id],
@@ -319,4 +70,258 @@ section[id],
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* =========================================================
+   3. COMPONENTES GLOBALES (PÚBLICO + PANEL ADMIN)
+   ========================================================= */
+@layer components {
+  .nt-section {
+    background-color: var(--nt-bg);
+  }
+
+  .nt-title {
+    color: var(--nt-title);
+  }
+
+  .nt-muted {
+    color: var(--nt-muted);
+  }
+
+  .nt-accent {
+    color: var(--nt-accent);
+  }
+
+  .nt-nav-link {
+    color: var(--nt-muted);
+    transition: color 0.15s ease;
+  }
+
+  .nt-nav-link:hover {
+    color: var(--nt-accent);
+  }
+
+  .nt-card {
+    background-color: var(--nt-card-bg);
+    border: 1px solid var(--nt-border);
+    border-radius: 1rem;
+  }
+
+  .nt-subcard {
+    background-color: var(--nt-subcard-bg);
+    border: 1px solid var(--nt-border);
+    border-radius: 0.75rem;
+  }
+
+  .nt-icon-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background-color: var(--nt-accent-soft);
+    color: var(--nt-accent);
+    border: 1px solid var(--nt-border-accent);
+  }
+
+  .nt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    padding: 0.25rem 0.75rem;
+    font-weight: 600;
+    background-color: var(--nt-accent-soft);
+    color: var(--nt-accent);
+    border: 1px solid var(--nt-border-accent);
+  }
+
+  .nt-badge-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    padding: 0.25rem 0.75rem;
+    font-weight: 700;
+    background-color: rgba(37, 211, 102, 0.14);
+    color: #4ade80;
+    border: 1px solid rgba(37, 211, 102, 0.3);
+  }
+
+  .nt-input {
+    width: 100%;
+    border-radius: 0.75rem;
+    background-color: var(--nt-input-bg);
+    color: var(--nt-title);
+    border: 1px solid var(--nt-border);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .nt-input::placeholder {
+    color: var(--nt-muted);
+    opacity: 0.75;
+  }
+
+  .nt-input:focus {
+    border-color: var(--nt-accent);
+    box-shadow: 0 0 0 3px var(--nt-accent-soft);
+  }
+
+  select.nt-input option {
+    background-color: var(--nt-card-bg);
+    color: var(--nt-title);
+  }
+
+  .nt-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    font-weight: 700;
+    background-color: var(--nt-accent);
+    color: var(--nt-accent-fg);
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .nt-btn-primary:hover:not(:disabled) {
+    background-color: var(--nt-accent-hover);
+  }
+
+  .nt-btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .nt-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    background-color: var(--nt-subcard-bg);
+    color: var(--nt-title);
+    border: 1px solid var(--nt-border);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .nt-btn-secondary:hover:not(:disabled) {
+    border-color: var(--nt-accent);
+    color: var(--nt-accent);
+  }
+
+  .nt-btn-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    font-weight: 700;
+    background-color: var(--nt-whatsapp);
+    color: var(--nt-whatsapp-fg);
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .nt-btn-whatsapp:hover:not(:disabled) {
+    background-color: var(--nt-whatsapp-hover);
+  }
+
+  .nt-btn-whatsapp:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .nt-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    background-color: var(--nt-danger-soft);
+    color: var(--nt-danger);
+    border: 1px solid rgba(248, 113, 113, 0.25);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .nt-btn-danger:hover:not(:disabled) {
+    background-color: var(--nt-danger-hover);
+  }
+
+  .nt-status-ready {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    padding: 0.25rem 0.65rem;
+    font-weight: 700;
+    background-color: var(--nt-success-soft);
+    color: var(--nt-success);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+  }
+
+  .nt-status-received {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    padding: 0.25rem 0.65rem;
+    font-weight: 700;
+    background-color: var(--nt-warning-soft);
+    color: var(--nt-warning);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+  }
+
+  .nt-alert-success {
+    border-radius: 0.75rem;
+    background-color: var(--nt-success-soft);
+    color: var(--nt-success);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+
+  .nt-alert-error {
+    border-radius: 0.75rem;
+    background-color: var(--nt-danger-soft);
+    color: var(--nt-danger);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+  }
+}
+
+/* =========================================================
+   4. AJUSTE COMPACTO EN CELULAR SIN AFECTAR PC
+   ========================================================= */
+@media (max-width: 639px) {
+  .nt-mobile-compact main section {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .nt-mobile-compact .nt-card {
+    padding: 0.9rem;
+    border-radius: 0.875rem;
+  }
+
+  .nt-mobile-compact .nt-subcard {
+    padding: 0.75rem;
+  }
+
+  .nt-mobile-compact main h1 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .nt-mobile-compact main h2 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  .nt-mobile-compact main h3 {
+    font-size: 1rem;
+    line-height: 1.3;
+  }
 }
