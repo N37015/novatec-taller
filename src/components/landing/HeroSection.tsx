@@ -59,10 +59,7 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Columna derecha: rastreador compacto con id="rastrear" */}
-          <div id="rastrear" className="lg:col-span-5">
-            <OrderTracker />
-          </div>
+          
         </div>
       </div>
     </section>
