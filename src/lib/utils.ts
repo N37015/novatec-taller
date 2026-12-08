@@ -6,7 +6,7 @@ export const NOVATEC_INFO = {
   whatsappNumber: '529612962704',
   socials: {
     facebook: 'https://www.facebook.com/angelo.gruft',
-    youtube: 'https://www.youtube.com',
+    youtube: 'https://www.youtube.com/@novatech2684/featured',
     googleMaps:
       'https://www.google.com/maps/search/?api=1&query=Nova+Tec+Primera+Poniente+Union+Hidalgo+29140+Ocozocoautla+de+Espinosa+Chis',
   },
