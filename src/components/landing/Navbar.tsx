@@ -6,9 +6,9 @@ import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { buildWhatsAppUrl, NOVATEC_INFO } from '@/lib/utils';
 
 const SECTIONS = [
-  { id: 'servicios', label: 'Servicios', mobileLabel: 'Servicios' },
-  { id: 'trabajos', label: 'Antes y Después', mobileLabel: 'Trabajos' },
-  { id: 'horarios', label: 'Horarios y Ubicación', mobileLabel: 'Ubicación' },
+  { id: 'servicios', label: 'Cotizacion', mobileLabel: 'Cotizacion' },
+  { id: 'trabajos', label: 'Antes y Después', mobileLabel: 'Antes y Despues' },
+  { id: 'horarios', label: 'Horarios y Ubicación', mobileLabel: 'Horarios y Ubicación' },
 ] as const;
 
 export function Navbar() {
