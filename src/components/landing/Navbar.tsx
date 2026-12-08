@@ -6,13 +6,13 @@ import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { buildWhatsAppUrl, NOVATEC_INFO } from '@/lib/utils';
 
 const SECTIONS = [
-  { id: 'servicios', label: 'Cotizacion', mobileLabel: 'Cotizacion' },
-  { id: 'trabajos', label: 'Antes y Después', mobileLabel: 'Antes y Despues' },
+  { id: 'servicios', label: 'Cotización', mobileLabel: 'Cotización' },
+  { id: 'trabajos', label: 'Antes y Después', mobileLabel: 'Antes y Después' },
   { id: 'horarios', label: 'Horarios y Ubicación', mobileLabel: 'Horarios y Ubicación' },
 ] as const;
 
 export function Navbar() {
-  const [activeId, setActiveId] = useState<string>('rastrear');
+  const [activeId, setActiveId] = useState<string>('servicios');
 
   const quickChatUrl = buildWhatsAppUrl(
     'Hola Nova Tec, me gustaría pedir información sobre una reparación.'
@@ -47,7 +47,7 @@ export function Navbar() {
         borderColor: 'var(--nt-border)',
       }}
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto max-w-6xl px-3.5 sm:px-6">
         {/* Fila principal: Logo + enlaces en PC + botón WhatsApp */}
         <div className="flex items-center justify-between gap-3 py-2.5 sm:py-3.5">
           <a href="#" className="flex items-center gap-2">
@@ -89,7 +89,7 @@ export function Navbar() {
         {/* Barra rápida de secciones siempre visible en celular */}
         <nav
           aria-label="Secciones de la página"
-          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-2 md:hidden"
+          className="flex items-center justify-between gap-1 pb-2 md:hidden"
         >
           {SECTIONS.map((sec) => {
             const isActive = activeId === sec.id;
@@ -98,7 +98,7 @@ export function Navbar() {
                 key={sec.id}
                 href={`#${sec.id}`}
                 onClick={() => setActiveId(sec.id)}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                   isActive ? 'nt-btn-primary' : 'nt-btn-secondary'
                 }`}
               >
