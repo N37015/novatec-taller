@@ -3,9 +3,9 @@ export const NOVATEC_INFO = {
   tagline: 'Taller de reparación de equipo de cómputo, videojuegos y telefonía.',
   address: 'Primera Poniente, Unión Hidalgo, 29140 Ocozocoautla de Espinosa, Chis.',
   phoneDisplay: '961 296 2704',
-  whatsappNumber: '529618570315',
+  whatsappNumber: '529612962704',
   socials: {
-    facebook: 'https://www.facebook.com',
+    facebook: 'https://www.facebook.com/angelo.gruft',
     youtube: 'https://www.youtube.com',
     googleMaps:
       'https://www.google.com/maps/search/?api=1&query=Nova+Tec+Primera+Poniente+Union+Hidalgo+29140+Ocozocoautla+de+Espinosa+Chis',
